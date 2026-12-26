@@ -47,3 +47,28 @@ if (dialog) {
     if (dialog.open && !frontend.hidden) sizeFrontend();
   });
 }
+
+document.querySelectorAll('[data-copy-email]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const email = btn.dataset.copyEmail;
+    const orig = btn.textContent;
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = email;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    btn.dataset.copied = 'true';
+    btn.textContent = 'Copied email ✓';
+    setTimeout(() => {
+      delete btn.dataset.copied;
+      btn.textContent = orig;
+    }, 2200);
+  });
+});
